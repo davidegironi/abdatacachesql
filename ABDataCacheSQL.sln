@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ABDataCacheSQL.Test", "ABDa
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ABDataCacheSQL.TestConsole", "ABDataCacheSQL.TestConsole\ABDataCacheSQL.TestConsole.csproj", "{6AA28AEF-83AD-4C23-B728-6C8205292A07}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ABDataCacheSQLSer", "ABDataCacheSQLSer\ABDataCacheSQLSer.csproj", "{C75331A9-0DD5-4970-BF91-5FAADD6FBAED}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{6AA28AEF-83AD-4C23-B728-6C8205292A07}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6AA28AEF-83AD-4C23-B728-6C8205292A07}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6AA28AEF-83AD-4C23-B728-6C8205292A07}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C75331A9-0DD5-4970-BF91-5FAADD6FBAED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C75331A9-0DD5-4970-BF91-5FAADD6FBAED}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C75331A9-0DD5-4970-BF91-5FAADD6FBAED}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C75331A9-0DD5-4970-BF91-5FAADD6FBAED}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -1,0 +1,40 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 14
+VisualStudioVersion = 14.0.25420.1
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ABDataCacheSQL", "ABDataCacheSQL\ABDataCacheSQL.csproj", "{01FF0A72-A710-49EE-88CD-766410E8B035}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ABDataCacheSQL.Test", "ABDataCacheSQL.Test\ABDataCacheSQL.Test.csproj", "{323D6722-EC6B-4CBF-9CCE-F4E3CAF9A233}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ABDataCacheSQL.TestConsole", "ABDataCacheSQL.TestConsole\ABDataCacheSQL.TestConsole.csproj", "{6AA28AEF-83AD-4C23-B728-6C8205292A07}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ABDataCacheSQLSer", "ABDataCacheSQLSer\ABDataCacheSQLSer.csproj", "{C75331A9-0DD5-4970-BF91-5FAADD6FBAED}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{01FF0A72-A710-49EE-88CD-766410E8B035}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{01FF0A72-A710-49EE-88CD-766410E8B035}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{01FF0A72-A710-49EE-88CD-766410E8B035}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{01FF0A72-A710-49EE-88CD-766410E8B035}.Release|Any CPU.Build.0 = Release|Any CPU
+		{323D6722-EC6B-4CBF-9CCE-F4E3CAF9A233}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{323D6722-EC6B-4CBF-9CCE-F4E3CAF9A233}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{323D6722-EC6B-4CBF-9CCE-F4E3CAF9A233}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{323D6722-EC6B-4CBF-9CCE-F4E3CAF9A233}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6AA28AEF-83AD-4C23-B728-6C8205292A07}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6AA28AEF-83AD-4C23-B728-6C8205292A07}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6AA28AEF-83AD-4C23-B728-6C8205292A07}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6AA28AEF-83AD-4C23-B728-6C8205292A07}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C75331A9-0DD5-4970-BF91-5FAADD6FBAED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C75331A9-0DD5-4970-BF91-5FAADD6FBAED}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C75331A9-0DD5-4970-BF91-5FAADD6FBAED}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C75331A9-0DD5-4970-BF91-5FAADD6FBAED}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

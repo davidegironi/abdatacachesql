@@ -1,6 +1,667 @@
-﻿namespace AB.DataCache.SQL
+﻿#region License
+// Copyright (c) 2017 AvioBrain
+//                    Davide Gironi
+//
+// Please refer to LICENSE file for licensing information.
+#endregion
+
+using System;
+using System.Data;
+using System.Data.SqlClient;
+using System.Linq;
+
+namespace AB.DataCache.SQL
 {
     public class ABDataCacheSQL
     {
+        /// <summary>
+        /// private SqlConnection used by the instance
+        /// </summary>
+        private SqlConnection _sqlConnection = new SqlConnection();
+
+        /// <summary>
+        /// Max key length
+        /// </summary>
+        public const int KeyLengthMax = 256;
+
+        /// <summary>
+        /// Max value length
+        /// </summary>
+        public const int ValueLengthMax = 4096;
+
+        /// <summary>
+        /// Default Expires
+        /// </summary>
+        public static Nullable<DateTime> DefaultExpires = null;
+
+        /// <summary>
+        /// Expires
+        /// </summary>
+        public Nullable<DateTime> Expires { get; set; }
+
+        /// <summary>
+        /// Item resource
+        /// </summary>
+        public class Item
+        {
+            public string Key { get; set; }
+            public string Value { get; set; }
+            public DateTime Datetime { get; set; }
+            public Nullable<DateTime> Expires { get; set; }
+        }
+
+        /// <summary>
+        /// constructor
+        /// </summary>
+        public ABDataCacheSQL()
+        {
+            Expires = DefaultExpires;
+        }
+
+        /// <summary>
+        /// constructor
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        public ABDataCacheSQL(SqlConnection sqlConnection)
+            : this()
+        {
+            _sqlConnection = sqlConnection;
+        }
+
+        /// <summary>
+        /// constructor
+        /// </summary>
+        /// <param name="sqlConnectionString"></param>
+        public ABDataCacheSQL(string sqlConnectionString)
+            : this()
+        {
+            _sqlConnection.ConnectionString = sqlConnectionString;
+        }
+
+        /// <summary>
+        /// Upsert a key value
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="value"></param>
+        /// <param name="datetime"></param>
+        /// <param name="expires"></param>
+        /// <param name="upsertExpires"></param>
+        /// <returns></returns>
+        private static bool Upsert(SqlConnection sqlConnection, string key, string value, DateTime datetime, Nullable<DateTime> expires, bool upsertExpires)
+        {
+            bool ret = false;
+
+            //validate input
+            if (String.IsNullOrEmpty(key))
+                return ret;
+            if (key.Length > KeyLengthMax)
+                return ret;
+            if (!String.IsNullOrEmpty(value))
+            {
+                if (value.Length > ValueLengthMax)
+                    return ret;
+            }
+
+            if (!OpenSQLConnection(sqlConnection))
+                return ret;
+
+            try
+            {
+                SqlCommand sql_cm1 = null;
+
+                sql_cm1 = new SqlCommand();
+                sql_cm1.Connection = sqlConnection;
+                sql_cm1.CommandType = CommandType.Text;
+                if (upsertExpires)
+                {
+                    sql_cm1.CommandText = @"
+IF NOT EXISTS (SELECT datacaches_id FROM cac_datacaches WHERE datacaches_key = @datacaches_key)
+    INSERT INTO cac_datacaches(datacaches_key, datacaches_value, datacaches_datetime, datacaches_expires)
+    VALUES(@datacaches_key, @datacaches_value, @datacaches_datetime, @datacaches_expires)
+ELSE
+    UPDATE cac_datacaches
+    SET datacaches_value = @datacaches_value, datacaches_datetime = @datacaches_datetime, datacaches_expires = @datacaches_expires
+    WHERE datacaches_key = @datacaches_key
+";
+                }
+                else
+                {
+                    sql_cm1.CommandText = @"
+IF NOT EXISTS (SELECT datacaches_id FROM cac_datacaches WHERE datacaches_key = @datacaches_key)
+    INSERT INTO cac_datacaches(datacaches_key, datacaches_value, datacaches_datetime, datacaches_expires)
+    VALUES(@datacaches_key, @datacaches_value, @datacaches_datetime, @datacaches_expires)
+ELSE
+    UPDATE cac_datacaches
+    SET datacaches_value = @datacaches_value, datacaches_datetime = @datacaches_datetime
+    WHERE datacaches_key = @datacaches_key
+";
+                }
+                sql_cm1.Parameters.Add("@datacaches_key", SqlDbType.VarChar).Value = key;
+                sql_cm1.Parameters.Add("@datacaches_value", SqlDbType.VarChar).Value = value;
+                sql_cm1.Parameters.Add("@datacaches_datetime", SqlDbType.DateTime).Value = datetime;
+                if (expires == null)
+                    sql_cm1.Parameters.AddWithValue("@datacaches_expires", DBNull.Value);
+                else
+                    sql_cm1.Parameters.Add("@datacaches_expires", SqlDbType.DateTime).Value = expires;
+                sql_cm1.ExecuteNonQuery();
+
+                ret = true;
+
+                sql_cm1.Dispose();
+            }
+            catch
+            {
+                sqlConnection.Close();
+            }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// Upsert a key value
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="value"></param>
+        /// <param name="datetime"></param>
+        /// <param name="expires"></param>
+        /// <returns></returns>
+        public static bool Upsert(SqlConnection sqlConnection, string key, string value, DateTime datetime, Nullable<DateTime> expires)
+        {
+            return Upsert(sqlConnection, key, value, datetime, expires, true);
+        }
+
+        /// <summary>
+        /// Upsert a key value
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="value"></param>
+        /// <param name="datetime"></param>
+        /// <returns></returns>
+        public static bool Upsert(SqlConnection sqlConnection, string key, string value, DateTime datetime)
+        {
+            return Upsert(sqlConnection, key, value, datetime, DefaultExpires, false);
+        }
+
+        /// <summary>
+        /// Upsert a key value
+        /// </summary>
+        /// <param name="key"></param>
+        /// <param name="value"></param>
+        /// <param name="datetime"></param>
+        /// <returns></returns>
+        public bool Upsert(string key, string value, DateTime datetime)
+        {
+            return Upsert(this._sqlConnection, key, value, datetime, Expires, false);
+        }
+
+        /// <summary>
+        /// Upsert a key value
+        /// </summary>
+        /// <param name="key"></param>
+        /// <param name="value"></param>
+        /// <param name="datetime"></param>
+        /// <param name="expires"></param>
+        /// <returns></returns>
+        public bool Upsert(string key, string value, DateTime datetime, Nullable<DateTime> expires)
+        {
+            return Upsert(this._sqlConnection, key, value, datetime, expires, true);
+        }
+
+        /// <summary>
+        /// Upsert a key value
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="value"></param>
+        /// <param name="expires"></param>
+        /// <returns></returns>
+        public static bool Upsert(SqlConnection sqlConnection, string key, string value, Nullable<DateTime> expires)
+        {
+            return Upsert(sqlConnection, key, value, DateTime.UtcNow, expires, true);
+        }
+
+        /// <summary>
+        /// Upsert a key value
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        public static bool Upsert(SqlConnection sqlConnection, string key, string value)
+        {
+            return Upsert(sqlConnection, key, value, DateTime.UtcNow, DefaultExpires, false);
+        }
+
+        /// <summary>
+        /// Upsert a key value
+        /// </summary>
+        /// <param name="key"></param>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        public bool Upsert(string key, string value)
+        {
+            return Upsert(this._sqlConnection, key, value, DateTime.UtcNow, Expires, false);
+        }
+
+        /// <summary>
+        /// Upsert a key value
+        /// </summary>
+        /// <param name="key"></param>
+        /// <param name="value"></param>
+        /// <param name="expires"></param>
+        /// <returns></returns>
+        public bool Upsert(string key, string value, Nullable<DateTime> expires)
+        {
+            return Upsert(this._sqlConnection, key, value, DateTime.UtcNow, expires, true);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="likesearch"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        private static Item[] GetMany(SqlConnection sqlConnection, string key, bool likesearch, Nullable<bool> orderasc, ref bool isfound)
+        {
+            Item[] ret = new Item[] { };
+            isfound = false;
+
+            //validate input
+            if (String.IsNullOrEmpty(key))
+                return ret;
+            if (!likesearch)
+            {
+                if (key.Length > KeyLengthMax)
+                    return ret;
+            }
+
+            if (!OpenSQLConnection(sqlConnection))
+                return ret;
+
+            try
+            {
+                SqlCommand sql_cm1 = null;
+                SqlDataReader sql_rd1 = null;
+
+                sql_cm1 = new SqlCommand();
+                sql_cm1.Connection = sqlConnection;
+                sql_cm1.CommandType = CommandType.Text;
+                if (likesearch)
+                {
+                    sql_cm1.CommandText = @"
+SELECT datacaches_key, datacaches_value, datacaches_datetime, datacaches_expires FROM cac_datacaches WHERE datacaches_key LIKE @datacaches_key" +
+    (orderasc != null ? ((bool)orderasc ? " ORDER BY datacaches_datetime ASC" : " ORDER BY datacaches_datetime DESC") : null);
+                }
+                else
+                {
+                    sql_cm1.CommandText = @"
+SELECT TOP 1 datacaches_key, datacaches_value, datacaches_datetime, datacaches_expires FROM cac_datacaches WHERE datacaches_key = @datacaches_key" +
+    (orderasc != null ? ((bool)orderasc ? " ORDER BY datacaches_datetime ASC" : " ORDER BY datacaches_datetime DESC") : null);
+                }
+                sql_cm1.Parameters.Add("@datacaches_key", SqlDbType.VarChar).Value = key;
+                sql_rd1 = sql_cm1.ExecuteReader();
+                if (likesearch)
+                {
+                    while (sql_rd1.Read())
+                    {
+                        ret = ret.Concat(new Item[] {
+                            new Item()
+                            {
+                                Key = sql_rd1.GetString(0),
+                                Value = sql_rd1.GetString(1),
+                                Datetime = sql_rd1.GetDateTime(2),
+                                Expires = (!sql_rd1.IsDBNull(3) ? sql_rd1.GetDateTime(3) : (Nullable<DateTime>)null)
+                            }
+                        }).ToArray();
+                        isfound = true;
+                    }
+                }
+                else
+                {
+                    if (sql_rd1.Read())
+                    {
+                        ret = ret.Concat(new Item[] {
+                            new Item()
+                            {
+                                Key = sql_rd1.GetString(0),
+                                Value = sql_rd1.GetString(1),
+                                Datetime = sql_rd1.GetDateTime(2),
+                                Expires = (!sql_rd1.IsDBNull(3) ? sql_rd1.GetDateTime(3) : (Nullable<DateTime>)null)
+                            }
+                        }).ToArray();
+                        isfound = true;
+                    }
+                }
+
+                sql_rd1.Close();
+
+                sql_rd1.Dispose();
+                sql_cm1.Dispose();
+            }
+            catch
+            {
+                sqlConnection.Close();
+            }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// Get a key value
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public static string Get(SqlConnection sqlConnection, string key, ref bool isfound)
+        {
+            Item[] values = GetMany(sqlConnection, key, false, null, ref isfound);
+            return (isfound && values.Length > 0 ? values[0].Value : null);
+        }
+
+        /// <summary>
+        /// Get a key value
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <returns></returns>
+        public static string Get(SqlConnection sqlConnection, string key)
+        {
+            bool isfound = false;
+            Item[] values = GetMany(sqlConnection, key, false, null, ref isfound);
+            return (isfound && values.Length > 0 ? values[0].Value : null);
+        }
+
+        /// <summary>
+        /// Get a key value
+        /// </summary>
+        /// <param name="key"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public string Get(string key, ref bool isfound)
+        {
+            return Get(this._sqlConnection, key, ref isfound);
+        }
+
+        /// <summary>
+        /// Get a key value
+        /// </summary>
+        /// <param name="key"></param>
+        /// <returns></returns>
+        public string Get(string key)
+        {
+            bool isfound = false;
+            return Get(this._sqlConnection, key, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="keylike"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public static Item[] GetLike(SqlConnection sqlConnection, string keylike, bool orderasc, ref bool isfound)
+        {
+            return GetMany(sqlConnection, keylike, true, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="keylike"></param>
+        /// <returns></returns>
+        public static Item[] GetLike(SqlConnection sqlConnection, bool orderasc, string keylike)
+        {
+            bool isfound = false;
+            return GetMany(sqlConnection, keylike, true, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="keylike"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public Item[] GetLike(string keylike, bool orderasc, ref bool isfound)
+        {
+            return GetLike(this._sqlConnection, keylike, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="keylike"></param>
+        /// <param name="orderasc"></param>
+        /// <returns></returns>
+        public Item[] GetLike(string keylike, bool orderasc)
+        {
+            bool isfound = false;
+            return GetLike(this._sqlConnection, keylike, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="keylike"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public static Item[] GetLike(SqlConnection sqlConnection, string keylike, ref bool isfound)
+        {
+            return GetMany(sqlConnection, keylike, true, null, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="keylike"></param>
+        /// <returns></returns>
+        public static Item[] GetLike(SqlConnection sqlConnection, string keylike)
+        {
+            bool isfound = false;
+            return GetMany(sqlConnection, keylike, true, null, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="keylike"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public Item[] GetLike(string keylike, ref bool isfound)
+        {
+            return GetLike(this._sqlConnection, keylike, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="keylike"></param>
+        /// <returns></returns>
+        public Item[] GetLike(string keylike)
+        {
+            bool isfound = false;
+            return GetLike(this._sqlConnection, keylike, ref isfound);
+        }
+
+        /// <summary>
+        /// Remove expired records
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <returns></returns>
+        public static bool Purge(SqlConnection sqlConnection)
+        {
+            bool ret = false;
+
+            if (!OpenSQLConnection(sqlConnection))
+                return ret;
+
+            try
+            {
+                SqlCommand sql_cm1 = null;
+
+                sql_cm1 = new SqlCommand();
+                sql_cm1.Connection = sqlConnection;
+                sql_cm1.CommandType = CommandType.Text;
+                sql_cm1.CommandText = @"
+DELETE FROM cac_datacaches WHERE datacaches_expires IS NOT NULL AND datacaches_expires < GETDATE()";
+                sql_cm1.ExecuteNonQuery();
+
+                ret = true;
+
+                sql_cm1.Dispose();
+            }
+            catch
+            {
+                sqlConnection.Close();
+            }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// Remove expired records
+        /// </summary>
+        /// <returns></returns>
+        public bool Purge()
+        {
+            return Purge(this._sqlConnection);
+        }
+
+        /// <summary>
+        /// Remove all cache records
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <returns></returns>
+        public static bool Truncate(SqlConnection sqlConnection)
+        {
+            bool ret = false;
+
+            if (!OpenSQLConnection(sqlConnection))
+                return ret;
+
+            try
+            {
+                SqlCommand sql_cm1 = null;
+
+                sql_cm1 = new SqlCommand();
+                sql_cm1.Connection = sqlConnection;
+                sql_cm1.CommandType = CommandType.Text;
+                sql_cm1.CommandText = @"
+DELETE FROM cac_datacaches";
+                sql_cm1.ExecuteNonQuery();
+
+                ret = true;
+
+                sql_cm1.Dispose();
+            }
+            catch
+            {
+                sqlConnection.Close();
+            }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// Remove all cache records
+        /// </summary>
+        /// <returns></returns>
+        public bool Truncate()
+        {
+            return Truncate(this._sqlConnection);
+        }
+
+        /// <summary>
+        /// Count records
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <returns></returns>
+        public static long Count(SqlConnection sqlConnection)
+        {
+            long ret = -1;
+
+            if (!OpenSQLConnection(sqlConnection))
+                return ret;
+
+            try
+            {
+                SqlCommand sql_cm1 = null;
+                SqlDataReader sql_rd1 = null;
+
+                sql_cm1 = new SqlCommand();
+                sql_cm1.Connection = sqlConnection;
+                sql_cm1.CommandType = CommandType.Text;
+                sql_cm1.CommandText = @"
+SELECT COUNT_BIG(*) FROM cac_datacaches";
+                sql_cm1.ExecuteNonQuery();
+                sql_rd1 = sql_cm1.ExecuteReader();
+
+                if (sql_rd1.Read())
+                {
+                    ret = sql_rd1.GetInt64(0);
+                }
+
+                sql_rd1.Close();
+
+                sql_rd1.Dispose();
+
+                sql_cm1.Dispose();
+            }
+            catch
+            {
+                sqlConnection.Close();
+            }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// Count records
+        /// </summary>
+        /// <returns></returns>
+        public long Count()
+        {
+            return Count(this._sqlConnection);
+        }
+
+        /// <summary>
+        /// Open an SqlConnection
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <returns></returns>
+        private static bool OpenSQLConnection(SqlConnection sqlConnection)
+        {
+            bool ret = false;
+
+            try
+            {
+                if (sqlConnection != null)
+                {
+                    if (sqlConnection.State == ConnectionState.Closed || sqlConnection.State == ConnectionState.Broken)
+                        sqlConnection.Open();
+
+                    if (sqlConnection.State == ConnectionState.Open)
+                    {
+                        return true;
+                    }
+                }
+            }
+            catch { }
+
+            return ret;
+        }
     }
 }
