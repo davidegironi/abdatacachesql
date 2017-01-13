@@ -44,6 +44,7 @@ namespace AB.DataCache.SQL
         /// </summary>
         public class Item
         {
+            public int Id { get; set; }
             public string Key { get; set; }
             public string Value { get; set; }
             public DateTime Datetime { get; set; }
@@ -295,13 +296,13 @@ ELSE
                 if (likesearch)
                 {
                     sql_cm1.CommandText = @"
-SELECT datacaches_key, datacaches_value, datacaches_datetime, datacaches_expires FROM cac_datacaches WHERE datacaches_key LIKE @datacaches_key" +
+SELECT datacaches_id, datacaches_key, datacaches_value, datacaches_datetime, datacaches_expires FROM cac_datacaches WHERE datacaches_key LIKE @datacaches_key" +
     (orderasc != null ? ((bool)orderasc ? " ORDER BY datacaches_datetime ASC" : " ORDER BY datacaches_datetime DESC") : null);
                 }
                 else
                 {
                     sql_cm1.CommandText = @"
-SELECT TOP 1 datacaches_key, datacaches_value, datacaches_datetime, datacaches_expires FROM cac_datacaches WHERE datacaches_key = @datacaches_key" +
+SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetime, datacaches_expires FROM cac_datacaches WHERE datacaches_key = @datacaches_key" +
     (orderasc != null ? ((bool)orderasc ? " ORDER BY datacaches_datetime ASC" : " ORDER BY datacaches_datetime DESC") : null);
                 }
                 sql_cm1.Parameters.Add("@datacaches_key", SqlDbType.VarChar).Value = key;
@@ -313,10 +314,11 @@ SELECT TOP 1 datacaches_key, datacaches_value, datacaches_datetime, datacaches_e
                         ret = ret.Concat(new Item[] {
                             new Item()
                             {
-                                Key = sql_rd1.GetString(0),
-                                Value = sql_rd1.GetString(1),
-                                Datetime = sql_rd1.GetDateTime(2),
-                                Expires = (!sql_rd1.IsDBNull(3) ? sql_rd1.GetDateTime(3) : (Nullable<DateTime>)null)
+                                Id = sql_rd1.GetInt32(0),
+                                Key = sql_rd1.GetString(1),
+                                Value = sql_rd1.GetString(2),
+                                Datetime = sql_rd1.GetDateTime(3),
+                                Expires = (!sql_rd1.IsDBNull(4) ? sql_rd1.GetDateTime(4) : (Nullable<DateTime>)null)
                             }
                         }).ToArray();
                         isfound = true;
@@ -329,10 +331,11 @@ SELECT TOP 1 datacaches_key, datacaches_value, datacaches_datetime, datacaches_e
                         ret = ret.Concat(new Item[] {
                             new Item()
                             {
-                                Key = sql_rd1.GetString(0),
-                                Value = sql_rd1.GetString(1),
-                                Datetime = sql_rd1.GetDateTime(2),
-                                Expires = (!sql_rd1.IsDBNull(3) ? sql_rd1.GetDateTime(3) : (Nullable<DateTime>)null)
+                                Id = sql_rd1.GetInt32(0),
+                                Key = sql_rd1.GetString(1),
+                                Value = sql_rd1.GetString(2),
+                                Datetime = sql_rd1.GetDateTime(3),
+                                Expires = (!sql_rd1.IsDBNull(4) ? sql_rd1.GetDateTime(4) : (Nullable<DateTime>)null)
                             }
                         }).ToArray();
                         isfound = true;
@@ -494,6 +497,172 @@ SELECT TOP 1 datacaches_key, datacaches_value, datacaches_datetime, datacaches_e
         {
             bool isfound = false;
             return GetLike(this._sqlConnection, keylike, ref isfound);
+        }
+
+        /// <summary>
+        /// Remove values found from key
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="likesearch"></param>
+        /// <returns></returns>
+        private static bool RemoveMany(SqlConnection sqlConnection, string key, bool likesearch)
+        {
+            bool ret = false;
+
+            //validate input
+            if (String.IsNullOrEmpty(key))
+                return ret;
+            if (!likesearch)
+            {
+                if (key.Length > KeyLengthMax)
+                    return ret;
+            }
+
+            if (!OpenSQLConnection(sqlConnection))
+                return ret;
+
+            try
+            {
+                SqlCommand sql_cm1 = null;
+
+                sql_cm1 = new SqlCommand();
+                sql_cm1.Connection = sqlConnection;
+                sql_cm1.CommandType = CommandType.Text;
+                if (likesearch)
+                {
+                    sql_cm1.CommandText = @"
+DELETE FROM cac_datacaches WHERE datacaches_key LIKE @datacaches_key";
+                }
+                else
+                {
+                    sql_cm1.CommandText = @"
+DELETE FROM cac_datacaches WHERE datacaches_key = @datacaches_key";
+                }
+                sql_cm1.Parameters.Add("@datacaches_key", SqlDbType.VarChar).Value = key;
+                sql_cm1.ExecuteNonQuery();
+                ret = true;
+
+                sql_cm1.Dispose();
+            }
+            catch
+            {
+                sqlConnection.Close();
+            }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// Remove a key value
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <returns></returns>
+        public static bool Remove(SqlConnection sqlConnection, string key)
+        {
+            return RemoveMany(sqlConnection, key, false);
+        }
+
+        /// <summary>
+        /// Remove a key value
+        /// </summary>
+        /// <param name="key"></param>
+        /// <returns></returns>
+        public bool Remove(string key)
+        {
+            return Remove(this._sqlConnection, key);
+        }
+
+        /// <summary>
+        /// Remove values found from key
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="keylike"></param>
+        /// <returns></returns>
+        public static bool RemoveLike(SqlConnection sqlConnection, string keylike)
+        {
+            return RemoveMany(sqlConnection, keylike, true);
+        }
+
+        /// <summary>
+        /// Remove values found from key
+        /// </summary>
+        /// <param name="keylike"></param>
+        /// <returns></returns>
+        public bool RemoveLike(string keylike)
+        {
+            return RemoveLike(this._sqlConnection, keylike);
+        }
+
+        /// <summary>
+        /// Remove values found from ids
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        public static bool Remove(SqlConnection sqlConnection, int[] ids)
+        {
+            bool ret = false;
+
+            //validate input
+            if (ids == null || ids.Count() == 0)
+                return ret;
+
+            if (!OpenSQLConnection(sqlConnection))
+                return ret;
+
+            try
+            {
+                SqlCommand sql_cm1 = null;
+
+                sql_cm1 = new SqlCommand();
+                sql_cm1.Connection = sqlConnection;
+                sql_cm1.CommandType = CommandType.Text;
+                sql_cm1.CommandText = @"
+DELETE FROM cac_datacaches WHERE datacaches_id IN (" + String.Join(",", ids) + ")";
+                sql_cm1.ExecuteNonQuery();
+                ret = true;
+
+                sql_cm1.Dispose();
+            }
+            catch
+            {
+                sqlConnection.Close();
+            }
+
+            return ret;
+        }
+
+        /// <summary>
+        /// Remove values found from ids
+        /// </summary>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        public bool Remove(int[] ids)
+        {
+            return Remove(this._sqlConnection, ids);
+        }
+
+        /// <summary>
+        /// Remove values found from id
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public static bool Remove(SqlConnection sqlConnection, int id)
+        {
+            return Remove(sqlConnection, new int[] { id });
+        }
+
+        /// <summary>
+        /// Remove values found from id
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public bool Remove(int id)
+        {
+            return Remove(this._sqlConnection, new int[] { id });
         }
 
         /// <summary>
