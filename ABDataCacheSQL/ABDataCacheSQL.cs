@@ -25,6 +25,11 @@ namespace AB.DataCache.SQL
         public const int KeyLengthMax = 256;
 
         /// <summary>
+        /// Check max value lenght
+        /// </summary>
+        public static bool CheckValueLengthMax = false;
+
+        /// <summary>
         /// Max value length
         /// </summary>
         public const int ValueLengthMax = 4096;
@@ -100,7 +105,7 @@ namespace AB.DataCache.SQL
                 return ret;
             if (!String.IsNullOrEmpty(value))
             {
-                if (value.Length > ValueLengthMax)
+                if (CheckValueLengthMax && value.Length > ValueLengthMax)
                     return ret;
             }
 
@@ -139,7 +144,7 @@ ELSE
 ";
                 }
                 sql_cm1.Parameters.Add("@datacaches_key", SqlDbType.VarChar).Value = key;
-                sql_cm1.Parameters.Add("@datacaches_value", SqlDbType.VarChar).Value = value;
+                sql_cm1.Parameters.Add("@datacaches_value", SqlDbType.Text).Value = value;
                 sql_cm1.Parameters.Add("@datacaches_datetime", SqlDbType.DateTime).Value = datetime;
                 if (expires == null)
                     sql_cm1.Parameters.AddWithValue("@datacaches_expires", DBNull.Value);
