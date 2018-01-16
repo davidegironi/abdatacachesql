@@ -6,7 +6,7 @@ $solutionName = "ABDataCacheSQL"
 $versionMajor = "1"
 $versionMinor = "0"
 $versionBuild = GetVersionBuild
-$versionRevision = "2"
+$versionRevision = "3"
 #build version number
 $assemblyVersion = GetVersion $versionMajor $versionMinor $versionBuild $versionRevision
 $fileVersion = $assemblyVersion
@@ -41,9 +41,6 @@ $builds = @(
 		ReleaseBinExcludeProjects = @(
 			@{
 				Name = "ABDataCacheSQL.Test";
-			},
-			@{
-				Name = "ABDataCacheSQL.TestConsole";
 			}
 		);
 		#files to include in the release binary package
