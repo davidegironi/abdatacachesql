@@ -215,6 +215,24 @@ WHERE datacaches_key = @datacaches_key
         /// <summary>
         /// Upsert a key value
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="value"></param>
+        /// <param name="datetime"></param>
+        /// <param name="expires"></param>
+        /// <returns></returns>
+        public static bool Upsert(bool istry, SqlConnection sqlConnection, string key, string value, DateTime datetime, Nullable<DateTime> expires)
+        {
+            if (istry)
+                return TryUpsert(sqlConnection, key, value, datetime, expires);
+            else
+                return Upsert(sqlConnection, key, value, datetime, expires);
+        }
+
+        /// <summary>
+        /// Upsert a key value
+        /// </summary>
         /// <param name="sqlConnection"></param>
         /// <param name="key"></param>
         /// <param name="value"></param>
@@ -241,6 +259,23 @@ WHERE datacaches_key = @datacaches_key
         /// <summary>
         /// Upsert a key value
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="value"></param>
+        /// <param name="datetime"></param>
+        /// <returns></returns>
+        public static bool Upsert(bool istry, SqlConnection sqlConnection, string key, string value, DateTime datetime)
+        {
+            if (istry)
+                return TryUpsert(sqlConnection, key, value, datetime, DefaultExpires, false);
+            else
+                return Upsert(sqlConnection, key, value, datetime, DefaultExpires, false);
+        }
+
+        /// <summary>
+        /// Upsert a key value
+        /// </summary>
         /// <param name="key"></param>
         /// <param name="value"></param>
         /// <param name="datetime"></param>
@@ -260,6 +295,22 @@ WHERE datacaches_key = @datacaches_key
         public bool TryUpsert(string key, string value, DateTime datetime)
         {
             return TryUpsert(this._sqlConnection, key, value, datetime, Expires, false);
+        }
+
+        /// <summary>
+        /// Upsert a key value
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="key"></param>
+        /// <param name="value"></param>
+        /// <param name="datetime"></param>
+        /// <returns></returns>
+        public bool Upsert(bool istry, string key, string value, DateTime datetime)
+        {
+            if (istry)
+                return TryUpsert(key, value, datetime);
+            else
+                return Upsert(key, value, datetime);
         }
 
         /// <summary>
@@ -291,6 +342,23 @@ WHERE datacaches_key = @datacaches_key
         /// <summary>
         /// Upsert a key value
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="key"></param>
+        /// <param name="value"></param>
+        /// <param name="datetime"></param>
+        /// <param name="expires"></param>
+        /// <returns></returns>
+        public bool Upsert(bool istry, string key, string value, DateTime datetime, Nullable<DateTime> expires)
+        {
+            if (istry)
+                return TryUpsert(key, value, datetime, expires);
+            else
+                return Upsert(key, value, datetime, expires);
+        }
+
+        /// <summary>
+        /// Upsert a key value
+        /// </summary>
         /// <param name="sqlConnection"></param>
         /// <param name="key"></param>
         /// <param name="value"></param>
@@ -312,6 +380,23 @@ WHERE datacaches_key = @datacaches_key
         public static bool TryUpsert(SqlConnection sqlConnection, string key, string value, Nullable<DateTime> expires)
         {
             return TryUpsert(sqlConnection, key, value, DateTime.UtcNow, expires, true);
+        }
+
+        /// <summary>
+        /// Upsert a key value
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="value"></param>
+        /// <param name="expires"></param>
+        /// <returns></returns>
+        public static bool Upsert(bool istry, SqlConnection sqlConnection, string key, string value, Nullable<DateTime> expires)
+        {
+            if (istry)
+                return TryUpsert(sqlConnection, key, value, expires);
+            else
+                return Upsert(sqlConnection, key, value, expires);
         }
 
         /// <summary>
@@ -341,6 +426,22 @@ WHERE datacaches_key = @datacaches_key
         /// <summary>
         /// Upsert a key value
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        public static bool Upsert(bool istry, SqlConnection sqlConnection, string key, string value)
+        {
+            if (istry)
+                return TryUpsert(sqlConnection, key, value);
+            else
+                return Upsert(sqlConnection, key, value);
+        }
+
+        /// <summary>
+        /// Upsert a key value
+        /// </summary>
         /// <param name="key"></param>
         /// <param name="value"></param>
         /// <returns></returns>
@@ -358,6 +459,21 @@ WHERE datacaches_key = @datacaches_key
         public bool TryUpsert(string key, string value)
         {
             return TryUpsert(this._sqlConnection, key, value, DateTime.UtcNow, Expires, false);
+        }
+
+        /// <summary>
+        /// Upsert a key value
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="key"></param>
+        /// <param name="value"></param>
+        /// <returns></returns>
+        public bool Upsert(bool istry, string key, string value)
+        {
+            if (istry)
+                return TryUpsert(key, value);
+            else
+                return Upsert(key, value);
         }
 
         /// <summary>
@@ -382,6 +498,22 @@ WHERE datacaches_key = @datacaches_key
         public bool TryUpsert(string key, string value, Nullable<DateTime> expires)
         {
             return TryUpsert(this._sqlConnection, key, value, DateTime.UtcNow, expires, true);
+        }
+
+        /// <summary>
+        /// Upsert a key value
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="key"></param>
+        /// <param name="value"></param>
+        /// <param name="expires"></param>
+        /// <returns></returns>
+        public bool Upsert(bool istry, string key, string value, Nullable<DateTime> expires)
+        {
+            if (istry)
+                return TryUpsert(key, value, expires);
+            else
+                return Upsert(key, value, expires);
         }
 
         /// <summary>
@@ -529,6 +661,22 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         /// <summary>
         /// Get a key value
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public static string Get(bool istry, SqlConnection sqlConnection, string key, ref bool isfound)
+        {
+            if (istry)
+                return TryGet(sqlConnection, key, ref isfound);
+            else
+                return Get(sqlConnection, key, ref isfound);
+        }
+
+        /// <summary>
+        /// Get a key value
+        /// </summary>
         /// <param name="sqlConnection"></param>
         /// <param name="key"></param>
         /// <returns></returns>
@@ -550,6 +698,21 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
             bool isfound = false;
             Item[] values = TryGetMany(sqlConnection, key, false, null, ref isfound);
             return (isfound && values.Length > 0 ? values[0].Value : null);
+        }
+
+        /// <summary>
+        /// Get a key value
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <returns></returns>
+        public static string Get(bool istry, SqlConnection sqlConnection, string key)
+        {
+            if (istry)
+                return TryGet(sqlConnection, key);
+            else
+                return Get(sqlConnection, key);
         }
 
         /// <summary>
@@ -577,6 +740,21 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         /// <summary>
         /// Get a key value
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="key"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public string Get(bool istry, string key, ref bool isfound)
+        {
+            if (istry)
+                return TryGet(key, ref isfound);
+            else
+                return Get(key, ref isfound);
+        }
+
+        /// <summary>
+        /// Get a key value
+        /// </summary>
         /// <param name="key"></param>
         /// <returns></returns>
         public string Get(string key)
@@ -594,6 +772,20 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         {
             bool isfound = false;
             return TryGet(this._sqlConnection, key, ref isfound);
+        }
+
+        /// <summary>
+        /// Get a key value
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="key"></param>
+        /// <returns></returns>
+        public string Get(bool istry, string key)
+        {
+            if (istry)
+                return TryGet(key);
+            else
+                return Get(key);
         }
 
         /// <summary>
@@ -625,6 +817,23 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         /// <summary>
         /// Get values found from key
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="keylike"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public static Item[] GetLike(bool istry, SqlConnection sqlConnection, string keylike, bool orderasc, ref bool isfound)
+        {
+            if (istry)
+                return TryGetLike(sqlConnection, keylike, orderasc, ref isfound);
+            else
+                return GetLike(sqlConnection, keylike, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
         /// <param name="sqlConnection"></param>
         /// <param name="orderasc"></param>
         /// <param name="keylike"></param>
@@ -646,6 +855,22 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         {
             bool isfound = false;
             return TryGetMany(sqlConnection, keylike, true, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="keylike"></param>
+        /// <returns></returns>
+        public static Item[] GetLike(bool istry, SqlConnection sqlConnection, bool orderasc, string keylike)
+        {
+            if (istry)
+                return TryGetLike(sqlConnection, orderasc, keylike);
+            else
+                return GetLike(sqlConnection, orderasc, keylike);
         }
 
         /// <summary>
@@ -675,6 +900,22 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         /// <summary>
         /// Get values found from key
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="keylike"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public Item[] GetLike(bool istry, string keylike, bool orderasc, ref bool isfound)
+        {
+            if (istry)
+                return TryGetLike(keylike, orderasc, ref isfound);
+            else
+                return GetLike(keylike, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
         /// <param name="keylike"></param>
         /// <param name="orderasc"></param>
         /// <returns></returns>
@@ -694,6 +935,21 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         {
             bool isfound = false;
             return TryGetLike(this._sqlConnection, keylike, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="keylike"></param>
+        /// <param name="orderasc"></param>
+        /// <returns></returns>
+        public Item[] GetLike(bool istry, string keylike, bool orderasc)
+        {
+            if (istry)
+                return TryGetLike(keylike, orderasc);
+            else
+                return GetLike(keylike, orderasc);
         }
 
         /// <summary>
@@ -723,6 +979,22 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         /// <summary>
         /// Get values found from key
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="keylike"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public static Item[] GetLike(bool istry, SqlConnection sqlConnection, string keylike, ref bool isfound)
+        {
+            if (istry)
+                return TryGetLike(sqlConnection, keylike, ref isfound);
+            else
+                return GetLike(sqlConnection, keylike, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
         /// <param name="sqlConnection"></param>
         /// <param name="keylike"></param>
         /// <returns></returns>
@@ -742,6 +1014,21 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         {
             bool isfound = false;
             return TryGetMany(sqlConnection, keylike, true, null, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="keylike"></param>
+        /// <returns></returns>
+        public static Item[] GetLike(bool istry, SqlConnection sqlConnection, string keylike)
+        {
+            if (istry)
+                return TryGetLike(sqlConnection, keylike);
+            else
+                return GetLike(sqlConnection, keylike);
         }
 
         /// <summary>
@@ -769,6 +1056,21 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         /// <summary>
         /// Get values found from key
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="keylike"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public Item[] GetLike(bool istry, string keylike, ref bool isfound)
+        {
+            if (istry)
+                return TryGetLike(keylike, ref isfound);
+            else
+                return GetLike(keylike, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
         /// <param name="keylike"></param>
         /// <returns></returns>
         public Item[] GetLike(string keylike)
@@ -786,6 +1088,20 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         {
             bool isfound = false;
             return TryGetLike(this._sqlConnection, keylike, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="keylike"></param>
+        /// <returns></returns>
+        public Item[] GetLike(bool istry, string keylike)
+        {
+            if (istry)
+                return TryGetLike(keylike);
+            else
+                return GetLike(keylike);
         }
 
         /// <summary>
@@ -884,6 +1200,21 @@ DELETE FROM cac_datacaches WHERE datacaches_key = @datacaches_key";
         /// <summary>
         /// Remove a key value
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <returns></returns>
+        public static bool Remove(bool istry, SqlConnection sqlConnection, string key)
+        {
+            if (istry)
+                return TryRemove(sqlConnection, key);
+            else
+                return Remove(sqlConnection, key);
+        }
+
+        /// <summary>
+        /// Remove a key value
+        /// </summary>
         /// <param name="key"></param>
         /// <returns></returns>
         public bool Remove(string key)
@@ -899,6 +1230,20 @@ DELETE FROM cac_datacaches WHERE datacaches_key = @datacaches_key";
         public bool TryRemove(string key)
         {
             return TryRemove(this._sqlConnection, key);
+        }
+
+        /// <summary>
+        /// Remove a key value
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="key"></param>
+        /// <returns></returns>
+        public bool Remove(bool istry, string key)
+        {
+            if (istry)
+                return TryRemove(key);
+            else
+                return Remove(key);
         }
 
         /// <summary>
@@ -926,6 +1271,21 @@ DELETE FROM cac_datacaches WHERE datacaches_key = @datacaches_key";
         /// <summary>
         /// Remove values found from key
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="keylike"></param>
+        /// <returns></returns>
+        public static bool RemoveLike(bool istry, SqlConnection sqlConnection, string keylike)
+        {
+            if (istry)
+                return TryRemoveLike(sqlConnection, keylike);
+            else
+                return RemoveLike(sqlConnection, keylike);
+        }
+
+        /// <summary>
+        /// Remove values found from key
+        /// </summary>
         /// <param name="keylike"></param>
         /// <returns></returns>
         public bool RemoveLike(string keylike)
@@ -941,6 +1301,20 @@ DELETE FROM cac_datacaches WHERE datacaches_key = @datacaches_key";
         public bool TryRemoveLike(string keylike)
         {
             return TryRemoveLike(this._sqlConnection, keylike);
+        }
+
+        /// <summary>
+        /// Remove values found from key
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="keylike"></param>
+        /// <returns></returns>
+        public bool RemoveLike(bool istry, string keylike)
+        {
+            if (istry)
+                return TryRemoveLike(keylike);
+            else
+                return RemoveLike(keylike);
         }
 
         /// <summary>
@@ -1001,6 +1375,21 @@ DELETE FROM cac_datacaches WHERE datacaches_id IN (" + String.Join(",", ids) + "
         /// <summary>
         /// Remove values found from ids
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        public static bool Remove(bool istry, SqlConnection sqlConnection, int[] ids)
+        {
+            if (istry)
+                return TryRemove(sqlConnection, ids);
+            else
+                return Remove(sqlConnection, ids);
+        }
+
+        /// <summary>
+        /// Remove values found from ids
+        /// </summary>
         /// <param name="ids"></param>
         /// <returns></returns>
         public bool Remove(int[] ids)
@@ -1016,6 +1405,20 @@ DELETE FROM cac_datacaches WHERE datacaches_id IN (" + String.Join(",", ids) + "
         public bool TryRemove(int[] ids)
         {
             return TryRemove(this._sqlConnection, ids);
+        }
+
+        /// <summary>
+        /// Remove values found from ids
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="ids"></param>
+        /// <returns></returns>
+        public bool Remove(bool istry, int[] ids)
+        {
+            if (istry)
+                return TryRemove(ids);
+            else
+                return Remove(ids);
         }
 
         /// <summary>
@@ -1043,6 +1446,21 @@ DELETE FROM cac_datacaches WHERE datacaches_id IN (" + String.Join(",", ids) + "
         /// <summary>
         /// Remove values found from id
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public static bool Remove(bool istry, SqlConnection sqlConnection, int id)
+        {
+            if (istry)
+                return TryRemove(sqlConnection, id);
+            else
+                return Remove(sqlConnection, id);
+        }
+
+        /// <summary>
+        /// Remove values found from id
+        /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
         public bool Remove(int id)
@@ -1058,6 +1476,20 @@ DELETE FROM cac_datacaches WHERE datacaches_id IN (" + String.Join(",", ids) + "
         public bool TryRemove(int id)
         {
             return TryRemove(this._sqlConnection, new int[] { id });
+        }
+
+        /// <summary>
+        /// Remove values found from id
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        public bool Remove(bool istry, int id)
+        {
+            if (istry)
+                return TryRemove(id);
+            else
+                return Remove(id);
         }
 
         /// <summary>
@@ -1113,6 +1545,20 @@ DELETE FROM cac_datacaches WHERE datacaches_expires IS NOT NULL AND datacaches_e
         /// <summary>
         /// Remove expired records
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <returns></returns>
+        public static bool Purge(bool istry, SqlConnection sqlConnection)
+        {
+            if (istry)
+                return TryPurge(sqlConnection);
+            else
+                return Purge(sqlConnection);
+        }
+
+        /// <summary>
+        /// Remove expired records
+        /// </summary>
         /// <returns></returns>
         public bool Purge()
         {
@@ -1126,6 +1572,19 @@ DELETE FROM cac_datacaches WHERE datacaches_expires IS NOT NULL AND datacaches_e
         public bool TryPurge()
         {
             return TryPurge(this._sqlConnection);
+        }
+
+        /// <summary>
+        /// Remove expired records
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <returns></returns>
+        public bool Purge(bool istry)
+        {
+            if (istry)
+                return TryPurge();
+            else
+                return Purge();
         }
 
         /// <summary>
@@ -1181,6 +1640,20 @@ DELETE FROM cac_datacaches";
         /// <summary>
         /// Remove all cache records
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <returns></returns>
+        public static bool Truncate(bool istry, SqlConnection sqlConnection)
+        {
+            if (istry)
+                return TryTruncate(sqlConnection);
+            else
+                return Truncate(sqlConnection);
+        }
+
+        /// <summary>
+        /// Remove all cache records
+        /// </summary>
         /// <returns></returns>
         public bool Truncate()
         {
@@ -1194,6 +1667,19 @@ DELETE FROM cac_datacaches";
         public bool TryTruncate()
         {
             return TryTruncate(this._sqlConnection);
+        }
+
+        /// <summary>
+        /// Remove all cache records
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <returns></returns>
+        public bool Truncate(bool istry)
+        {
+            if (istry)
+                return TryTruncate();
+            else
+                return Truncate();
         }
 
         /// <summary>
@@ -1258,6 +1744,20 @@ SELECT COUNT_BIG(*) FROM cac_datacaches";
         /// <summary>
         /// Count records
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <returns></returns>
+        public static long Count(bool istry, SqlConnection sqlConnection)
+        {
+            if (istry)
+                return TryCount(sqlConnection);
+            else
+                return Count(sqlConnection);
+        }
+
+        /// <summary>
+        /// Count records
+        /// </summary>
         /// <returns></returns>
         public long Count()
         {
@@ -1271,6 +1771,19 @@ SELECT COUNT_BIG(*) FROM cac_datacaches";
         public long TryCount()
         {
             return TryCount(this._sqlConnection);
+        }
+
+        /// <summary>
+        /// Count records
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <returns></returns>
+        public long Count(bool istry)
+        {
+            if (istry)
+                return TryCount();
+            else
+                return Count();
         }
 
         /// <summary>

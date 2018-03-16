@@ -1,5 +1,5 @@
 @echo off
 
-set PROJECTS=ABUIGHF
+set PROJECTS=
 set DISTRIBUTIONDIR=..\..\..\
 set RELEASEDIR=..\..\Release

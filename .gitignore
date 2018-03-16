@@ -197,7 +197,3 @@ _DevTools/TestResult.xml
 
 # App.config
 App.*.config
-
-# Other
-ABPermissionsImportBuilder.config.Debug.bat
-ABPermissionsImporter.config.Debug.bat

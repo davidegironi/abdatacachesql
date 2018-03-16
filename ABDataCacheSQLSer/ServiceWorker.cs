@@ -45,7 +45,7 @@ namespace AB.DataCache.SQL.Service
 
                 log.Info("starting");
 
-                dataCacheSQL.Purge();
+                dataCacheSQL.TryPurge();
 
                 log.Info("ends");
             }

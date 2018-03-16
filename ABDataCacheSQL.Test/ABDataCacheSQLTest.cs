@@ -26,8 +26,6 @@ namespace AB.DataCache.SQL.Test
             Assert.That(dataCacheSQL.Count(), Is.Not.EqualTo(0));
             Assert.IsTrue(dataCacheSQL.Truncate());
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
-            Assert.IsTrue(dataCacheSQL.Truncate());
-            Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
         }
 
         [Test]
