@@ -621,7 +621,7 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
 
             try
             {
-                ret = TryGetMany(sqlConnection, key, likesearch, orderasc, ref isfound);
+                ret = GetMany(sqlConnection, key, likesearch, orderasc, ref isfound);
             }
             catch
             {
