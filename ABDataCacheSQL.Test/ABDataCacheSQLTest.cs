@@ -60,8 +60,12 @@ namespace AB.DataCache.SQL.Test
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
             Assert.IsTrue(dataCacheSQL.Upsert("test", "test"));
             Assert.That(dataCacheSQL.Get("test"), Is.EqualTo("test"));
+            Assert.That(dataCacheSQL.Get("test", "%est2"), Is.EqualTo(null));
+            Assert.That(dataCacheSQL.Get("test", "%es%"), Is.EqualTo("test"));
             Assert.IsTrue(dataCacheSQL.Upsert("test", "test2"));
             Assert.That(dataCacheSQL.Get("test"), Is.EqualTo("test2"));
+            Assert.That(dataCacheSQL.Get("test", "%es%"), Is.EqualTo("test2"));
+            Assert.That(dataCacheSQL.Get("test", "%est2"), Is.EqualTo("test2"));
             Assert.IsTrue(dataCacheSQL.Truncate());
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
         }

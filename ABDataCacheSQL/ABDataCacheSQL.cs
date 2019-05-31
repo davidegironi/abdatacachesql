@@ -517,15 +517,16 @@ WHERE datacaches_key = @datacaches_key
         }
 
         /// <summary>
-        /// Get values found from key
+        /// Get values found from key and value
         /// </summary>
         /// <param name="sqlConnection"></param>
         /// <param name="key"></param>
+        /// <param name="valuelike"></param>
         /// <param name="likesearch"></param>
         /// <param name="orderasc"></param>
         /// <param name="isfound"></param>
         /// <returns></returns>
-        private static Item[] GetMany(SqlConnection sqlConnection, string key, bool likesearch, Nullable<bool> orderasc, ref bool isfound)
+        private static Item[] GetMany(SqlConnection sqlConnection, string key, string valuelike, bool likesearch, Nullable<bool> orderasc, ref bool isfound)
         {
             Item[] ret = new Item[] { };
             isfound = false;
@@ -550,15 +551,35 @@ WHERE datacaches_key = @datacaches_key
             sql_cm1.CommandType = CommandType.Text;
             if (likesearch)
             {
-                sql_cm1.CommandText = @"
+                if (String.IsNullOrEmpty(valuelike))
+                {
+                    sql_cm1.CommandText = @"
 SELECT datacaches_id, datacaches_key, datacaches_value, datacaches_datetime, datacaches_expires FROM cac_datacaches WHERE datacaches_key LIKE @datacaches_key" +
+    (orderasc != null ? ((bool)orderasc ? " ORDER BY datacaches_datetime ASC" : " ORDER BY datacaches_datetime DESC") : null);
+                }
+                else
+                {
+                    sql_cm1.CommandText = @"
+SELECT datacaches_id, datacaches_key, datacaches_value, datacaches_datetime, datacaches_expires FROM cac_datacaches WHERE datacaches_key LIKE @datacaches_key AND datacaches_value LIKE @datacaches_value" +
 (orderasc != null ? ((bool)orderasc ? " ORDER BY datacaches_datetime ASC" : " ORDER BY datacaches_datetime DESC") : null);
+                    sql_cm1.Parameters.Add("@datacaches_value", SqlDbType.VarChar).Value = valuelike;
+                }
             }
             else
             {
-                sql_cm1.CommandText = @"
+                if (String.IsNullOrEmpty(valuelike))
+                {
+                    sql_cm1.CommandText = @"
 SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetime, datacaches_expires FROM cac_datacaches WHERE datacaches_key = @datacaches_key" +
 (orderasc != null ? ((bool)orderasc ? " ORDER BY datacaches_datetime ASC" : " ORDER BY datacaches_datetime DESC") : null);
+                }
+                else
+                {
+                    sql_cm1.CommandText = @"
+SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetime, datacaches_expires FROM cac_datacaches WHERE datacaches_key = @datacaches_key AND datacaches_value LIKE @datacaches_value" +
+(orderasc != null ? ((bool)orderasc ? " ORDER BY datacaches_datetime ASC" : " ORDER BY datacaches_datetime DESC") : null);
+                    sql_cm1.Parameters.Add("@datacaches_value", SqlDbType.VarChar).Value = valuelike;
+                }
             }
             sql_cm1.Parameters.Add("@datacaches_key", SqlDbType.VarChar).Value = key;
             sql_rd1 = sql_cm1.ExecuteReader();
@@ -606,6 +627,48 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         }
 
         /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="likesearch"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        private static Item[] GetMany(SqlConnection sqlConnection, string key, bool likesearch, Nullable<bool> orderasc, ref bool isfound)
+        {
+            return GetMany(sqlConnection, key, null, likesearch, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key and value, catch all exceptions
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="likesearch"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        private static Item[] TryGetMany(SqlConnection sqlConnection, string key, string valuelike, bool likesearch, Nullable<bool> orderasc, ref bool isfound)
+        {
+            Item[] ret = new Item[] { };
+            isfound = false;
+
+            try
+            {
+                ret = GetMany(sqlConnection, key, valuelike, likesearch, orderasc, ref isfound);
+            }
+            catch
+            {
+                if (IsSQLConnectionOpen(sqlConnection))
+                    CloseSQLConnection(sqlConnection);
+            }
+
+            return ret;
+        }
+
+        /// <summary>
         /// Get values found from key, catch all exceptions
         /// </summary>
         /// <param name="sqlConnection"></param>
@@ -616,20 +679,7 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         /// <returns></returns>
         private static Item[] TryGetMany(SqlConnection sqlConnection, string key, bool likesearch, Nullable<bool> orderasc, ref bool isfound)
         {
-            Item[] ret = new Item[] { };
-            isfound = false;
-
-            try
-            {
-                ret = GetMany(sqlConnection, key, likesearch, orderasc, ref isfound);
-            }
-            catch
-            {
-                if (IsSQLConnectionOpen(sqlConnection))
-                    CloseSQLConnection(sqlConnection);
-            }
-
-            return ret;
+            return GetMany(sqlConnection, key, null, likesearch, orderasc, ref isfound);
         }
 
         /// <summary>
@@ -646,6 +696,20 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         }
 
         /// <summary>
+        /// Get a key value
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public static string Get(SqlConnection sqlConnection, string key, string valuelike, ref bool isfound)
+        {
+            Item[] values = GetMany(sqlConnection, key, valuelike, false, null, ref isfound);
+            return (isfound && values.Length > 0 ? values[0].Value : null);
+        }
+
+        /// <summary>
         /// Get a key value, catch all exceptions
         /// </summary>
         /// <param name="sqlConnection"></param>
@@ -655,6 +719,20 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         public static string TryGet(SqlConnection sqlConnection, string key, ref bool isfound)
         {
             Item[] values = TryGetMany(sqlConnection, key, false, null, ref isfound);
+            return (isfound && values.Length > 0 ? values[0].Value : null);
+        }
+
+        /// <summary>
+        /// Get a key value, catch all exceptions
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public static string TryGet(SqlConnection sqlConnection, string key, string valuelike, ref bool isfound)
+        {
+            Item[] values = TryGetMany(sqlConnection, key, valuelike, false, null, ref isfound);
             return (isfound && values.Length > 0 ? values[0].Value : null);
         }
 
@@ -677,6 +755,23 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         /// <summary>
         /// Get a key value
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public static string Get(bool istry, SqlConnection sqlConnection, string key, string valuelike, ref bool isfound)
+        {
+            if (istry)
+                return TryGet(sqlConnection, key, valuelike, ref isfound);
+            else
+                return Get(sqlConnection, key, valuelike, ref isfound);
+        }
+
+        /// <summary>
+        /// Get a key value
+        /// </summary>
         /// <param name="sqlConnection"></param>
         /// <param name="key"></param>
         /// <returns></returns>
@@ -684,6 +779,20 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         {
             bool isfound = false;
             Item[] values = GetMany(sqlConnection, key, false, null, ref isfound);
+            return (isfound && values.Length > 0 ? values[0].Value : null);
+        }
+
+        /// <summary>
+        /// Get a key value
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="valuelike"></param>
+        /// <returns></returns>
+        public static string Get(SqlConnection sqlConnection, string key, string valuelike)
+        {
+            bool isfound = false;
+            Item[] values = GetMany(sqlConnection, key, valuelike, false, null, ref isfound);
             return (isfound && values.Length > 0 ? values[0].Value : null);
         }
 
@@ -697,6 +806,20 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         {
             bool isfound = false;
             Item[] values = TryGetMany(sqlConnection, key, false, null, ref isfound);
+            return (isfound && values.Length > 0 ? values[0].Value : null);
+        }
+
+        /// <summary>
+        /// Get a key value, catch all exceptions
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="valuelike"></param>
+        /// <returns></returns>
+        public static string TryGet(SqlConnection sqlConnection, string key, string valuelike)
+        {
+            bool isfound = false;
+            Item[] values = TryGetMany(sqlConnection, key, valuelike, false, null, ref isfound);
             return (isfound && values.Length > 0 ? values[0].Value : null);
         }
 
@@ -718,12 +841,40 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         /// <summary>
         /// Get a key value
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="key"></param>
+        /// <param name="valuelike"></param>
+        /// <returns></returns>
+        public static string Get(bool istry, SqlConnection sqlConnection, string key, string valuelike)
+        {
+            if (istry)
+                return TryGet(sqlConnection, key, valuelike);
+            else
+                return Get(sqlConnection, key, valuelike);
+        }
+
+        /// <summary>
+        /// Get a key value
+        /// </summary>
         /// <param name="key"></param>
         /// <param name="isfound"></param>
         /// <returns></returns>
         public string Get(string key, ref bool isfound)
         {
             return Get(this._sqlConnection, key, ref isfound);
+        }
+
+        /// <summary>
+        /// Get a key value
+        /// </summary>
+        /// <param name="key"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public string Get(string key, string valuelike, ref bool isfound)
+        {
+            return Get(this._sqlConnection, key, valuelike, ref isfound);
         }
 
         /// <summary>
@@ -735,6 +886,18 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         public string TryGet(string key, ref bool isfound)
         {
             return TryGet(this._sqlConnection, key, ref isfound);
+        }
+
+        /// <summary>
+        /// Get a key value, catch all exceptions
+        /// </summary>
+        /// <param name="key"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public string TryGet(string key, string valuelike, ref bool isfound)
+        {
+            return TryGet(this._sqlConnection, key, valuelike, ref isfound);
         }
 
         /// <summary>
@@ -755,12 +918,40 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         /// <summary>
         /// Get a key value
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="key"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public string Get(bool istry, string key, string valuelike, ref bool isfound)
+        {
+            if (istry)
+                return TryGet(key, valuelike, ref isfound);
+            else
+                return Get(key, valuelike, ref isfound);
+        }
+
+        /// <summary>
+        /// Get a key value
+        /// </summary>
         /// <param name="key"></param>
         /// <returns></returns>
         public string Get(string key)
         {
             bool isfound = false;
             return Get(this._sqlConnection, key, ref isfound);
+        }
+
+        /// <summary>
+        /// Get a key value
+        /// </summary>
+        /// <param name="key"></param>
+        /// <param name="valuelike"></param>
+        /// <returns></returns>
+        public string Get(string key, string valuelike)
+        {
+            bool isfound = false;
+            return Get(this._sqlConnection, key, valuelike, ref isfound);
         }
 
         /// <summary>
@@ -772,6 +963,18 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         {
             bool isfound = false;
             return TryGet(this._sqlConnection, key, ref isfound);
+        }
+
+        /// <summary>
+        /// Get a key value, catch all exceptions
+        /// </summary>
+        /// <param name="key"></param>
+        /// <param name="valuelike"></param>
+        /// <returns></returns>
+        public string TryGet(string key, string valuelike)
+        {
+            bool isfound = false;
+            return TryGet(this._sqlConnection, key, valuelike, ref isfound);
         }
 
         /// <summary>
@@ -789,6 +992,21 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         }
 
         /// <summary>
+        /// Get a key value
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="key"></param>
+        /// <param name="valuelike"></param>
+        /// <returns></returns>
+        public string Get(bool istry, string key, string valuelike)
+        {
+            if (istry)
+                return TryGet(key, valuelike);
+            else
+                return Get(key, valuelike);
+        }
+
+        /// <summary>
         /// Get values found from key
         /// </summary>
         /// <param name="sqlConnection"></param>
@@ -802,6 +1020,20 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         }
 
         /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public static Item[] GetLike(SqlConnection sqlConnection, string keylike, string valuelike, bool orderasc, ref bool isfound)
+        {
+            return GetMany(sqlConnection, keylike, valuelike, true, orderasc, ref isfound);
+        }
+
+        /// <summary>
         /// Get values found from key, catch all exceptions
         /// </summary>
         /// <param name="sqlConnection"></param>
@@ -812,6 +1044,20 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         public static Item[] TryGetLike(SqlConnection sqlConnection, string keylike, bool orderasc, ref bool isfound)
         {
             return TryGetMany(sqlConnection, keylike, true, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key, catch all exceptions
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public static Item[] TryGetLike(SqlConnection sqlConnection, string keylike, string valuelike, bool orderasc, ref bool isfound)
+        {
+            return TryGetMany(sqlConnection, keylike, valuelike, true, orderasc, ref isfound);
         }
 
         /// <summary>
@@ -834,6 +1080,24 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         /// <summary>
         /// Get values found from key
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public static Item[] GetLike(bool istry, SqlConnection sqlConnection, string keylike, string valuelike, bool orderasc, ref bool isfound)
+        {
+            if (istry)
+                return TryGetLike(sqlConnection, keylike, valuelike, orderasc, ref isfound);
+            else
+                return GetLike(sqlConnection, keylike, valuelike, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
         /// <param name="sqlConnection"></param>
         /// <param name="orderasc"></param>
         /// <param name="keylike"></param>
@@ -842,6 +1106,20 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         {
             bool isfound = false;
             return GetMany(sqlConnection, keylike, true, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <returns></returns>
+        public static Item[] GetLike(SqlConnection sqlConnection, bool orderasc, string keylike, string valuelike)
+        {
+            bool isfound = false;
+            return GetMany(sqlConnection, keylike, valuelike, true, orderasc, ref isfound);
         }
 
         /// <summary>
@@ -855,6 +1133,20 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         {
             bool isfound = false;
             return TryGetMany(sqlConnection, keylike, true, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key, catch all exceptions
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <returns></returns>
+        public static Item[] TryGetLike(SqlConnection sqlConnection, bool orderasc, string keylike, string valuelike)
+        {
+            bool isfound = false;
+            return TryGetMany(sqlConnection, keylike, valuelike, true, orderasc, ref isfound);
         }
 
         /// <summary>
@@ -876,6 +1168,23 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         /// <summary>
         /// Get values found from key
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <returns></returns>
+        public static Item[] GetLike(bool istry, SqlConnection sqlConnection, bool orderasc, string keylike, string valuelike)
+        {
+            if (istry)
+                return TryGetLike(sqlConnection, orderasc, keylike, valuelike);
+            else
+                return GetLike(sqlConnection, orderasc, keylike, valuelike);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
         /// <param name="keylike"></param>
         /// <param name="orderasc"></param>
         /// <param name="isfound"></param>
@@ -883,6 +1192,19 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         public Item[] GetLike(string keylike, bool orderasc, ref bool isfound)
         {
             return GetLike(this._sqlConnection, keylike, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public Item[] GetLike(string keylike, string valuelike, bool orderasc, ref bool isfound)
+        {
+            return GetLike(this._sqlConnection, keylike, valuelike, orderasc, ref isfound);
         }
 
         /// <summary>
@@ -895,6 +1217,19 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         public Item[] TryGetLike(string keylike, bool orderasc, ref bool isfound)
         {
             return TryGetLike(this._sqlConnection, keylike, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key, catch all exceptions
+        /// </summary>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public Item[] TryGetLike(string keylike, string valuelike, bool orderasc, ref bool isfound)
+        {
+            return TryGetLike(this._sqlConnection, keylike, valuelike, orderasc, ref isfound);
         }
 
         /// <summary>
@@ -916,6 +1251,23 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         /// <summary>
         /// Get values found from key
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="orderasc"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public Item[] GetLike(bool istry, string keylike, string valuelike, bool orderasc, ref bool isfound)
+        {
+            if (istry)
+                return TryGetLike(keylike, valuelike, orderasc, ref isfound);
+            else
+                return GetLike(keylike, valuelike, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
         /// <param name="keylike"></param>
         /// <param name="orderasc"></param>
         /// <returns></returns>
@@ -923,6 +1275,19 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         {
             bool isfound = false;
             return GetLike(this._sqlConnection, keylike, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="orderasc"></param>
+        /// <returns></returns>
+        public Item[] GetLike(string keylike, string valuelike, bool orderasc)
+        {
+            bool isfound = false;
+            return GetLike(this._sqlConnection, keylike, valuelike, orderasc, ref isfound);
         }
 
         /// <summary>
@@ -935,6 +1300,19 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         {
             bool isfound = false;
             return TryGetLike(this._sqlConnection, keylike, orderasc, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key, catch all exceptions
+        /// </summary>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="orderasc"></param>
+        /// <returns></returns>
+        public Item[] TryGetLike(string keylike, string valuelike, bool orderasc)
+        {
+            bool isfound = false;
+            return TryGetLike(this._sqlConnection, keylike, valuelike, orderasc, ref isfound);
         }
 
         /// <summary>
@@ -955,6 +1333,22 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         /// <summary>
         /// Get values found from key
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="orderasc"></param>
+        /// <returns></returns>
+        public Item[] GetLike(bool istry, string keylike, string valuelike, bool orderasc)
+        {
+            if (istry)
+                return TryGetLike(keylike, valuelike, orderasc);
+            else
+                return GetLike(keylike, valuelike, orderasc);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
         /// <param name="sqlConnection"></param>
         /// <param name="keylike"></param>
         /// <param name="isfound"></param>
@@ -962,6 +1356,19 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         public static Item[] GetLike(SqlConnection sqlConnection, string keylike, ref bool isfound)
         {
             return GetMany(sqlConnection, keylike, true, null, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public static Item[] GetLike(SqlConnection sqlConnection, string keylike, string valuelike, ref bool isfound)
+        {
+            return GetMany(sqlConnection, keylike, valuelike, true, null, ref isfound);
         }
 
         /// <summary>
@@ -974,6 +1381,19 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         public static Item[] TryGetLike(SqlConnection sqlConnection, string keylike, ref bool isfound)
         {
             return TryGetMany(sqlConnection, keylike, true, null, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key, catch all exceptions
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public static Item[] TryGetLike(SqlConnection sqlConnection, string keylike, string valuelike, ref bool isfound)
+        {
+            return TryGetMany(sqlConnection, keylike, valuelike, true, null, ref isfound);
         }
 
         /// <summary>
@@ -995,6 +1415,23 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         /// <summary>
         /// Get values found from key
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public static Item[] GetLike(bool istry, SqlConnection sqlConnection, string keylike, string valuelike, ref bool isfound)
+        {
+            if (istry)
+                return TryGetLike(sqlConnection, keylike, valuelike, ref isfound);
+            else
+                return GetLike(sqlConnection, keylike, valuelike, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
         /// <param name="sqlConnection"></param>
         /// <param name="keylike"></param>
         /// <returns></returns>
@@ -1002,6 +1439,19 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         {
             bool isfound = false;
             return GetMany(sqlConnection, keylike, true, null, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <returns></returns>
+        public static Item[] GetLike(SqlConnection sqlConnection, string keylike, string valuelike)
+        {
+            bool isfound = false;
+            return GetMany(sqlConnection, keylike, valuelike, true, null, ref isfound);
         }
 
         /// <summary>
@@ -1014,6 +1464,19 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         {
             bool isfound = false;
             return TryGetMany(sqlConnection, keylike, true, null, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key, catch all exceptions
+        /// </summary>
+        /// <param name="sqlConnection"></param>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <returns></returns>
+        public static Item[] TryGetLike(SqlConnection sqlConnection, string keylike, string valuelike)
+        {
+            bool isfound = false;
+            return TryGetMany(sqlConnection, keylike, valuelike, true, null, ref isfound);
         }
 
         /// <summary>
@@ -1034,12 +1497,40 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         /// <summary>
         /// Get values found from key
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="sqlConnection"></param>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <returns></returns>
+        public static Item[] GetLike(bool istry, SqlConnection sqlConnection, string keylike, string valuelike)
+        {
+            if (istry)
+                return TryGetLike(sqlConnection, keylike, valuelike);
+            else
+                return GetLike(sqlConnection, keylike, valuelike);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
         /// <param name="keylike"></param>
         /// <param name="isfound"></param>
         /// <returns></returns>
         public Item[] GetLike(string keylike, ref bool isfound)
         {
             return GetLike(this._sqlConnection, keylike, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public Item[] GetLike(string keylike, string valuelike, ref bool isfound)
+        {
+            return GetLike(this._sqlConnection, keylike, valuelike, ref isfound);
         }
 
         /// <summary>
@@ -1051,6 +1542,18 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         public Item[] TryGetLike(string keylike, ref bool isfound)
         {
             return TryGetLike(this._sqlConnection, keylike, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key, catch all exceptions
+        /// </summary>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public Item[] TryGetLike(string keylike, string valuelike, ref bool isfound)
+        {
+            return TryGetLike(this._sqlConnection, keylike, valuelike, ref isfound);
         }
 
         /// <summary>
@@ -1071,12 +1574,40 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         /// <summary>
         /// Get values found from key
         /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <param name="isfound"></param>
+        /// <returns></returns>
+        public Item[] GetLike(bool istry, string keylike, string valuelike, ref bool isfound)
+        {
+            if (istry)
+                return TryGetLike(keylike, valuelike, ref isfound);
+            else
+                return GetLike(keylike, valuelike, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
         /// <param name="keylike"></param>
         /// <returns></returns>
         public Item[] GetLike(string keylike)
         {
             bool isfound = false;
             return GetLike(this._sqlConnection, keylike, ref isfound);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <returns></returns>
+        public Item[] GetLike(string keylike, string valuelike)
+        {
+            bool isfound = false;
+            return GetLike(this._sqlConnection, keylike, valuelike, ref isfound);
         }
 
         /// <summary>
@@ -1091,6 +1622,18 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
         }
 
         /// <summary>
+        /// Get values found from key, catch all exceptions
+        /// </summary>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <returns></returns>
+        public Item[] TryGetLike(string keylike, string valuelike)
+        {
+            bool isfound = false;
+            return TryGetLike(this._sqlConnection, keylike, valuelike, ref isfound);
+        }
+
+        /// <summary>
         /// Get values found from key
         /// </summary>
         /// <param name="istry"></param>
@@ -1102,6 +1645,21 @@ SELECT TOP 1 datacaches_id, datacaches_key, datacaches_value, datacaches_datetim
                 return TryGetLike(keylike);
             else
                 return GetLike(keylike);
+        }
+
+        /// <summary>
+        /// Get values found from key
+        /// </summary>
+        /// <param name="istry"></param>
+        /// <param name="keylike"></param>
+        /// <param name="valuelike"></param>
+        /// <returns></returns>
+        public Item[] GetLike(bool istry, string keylike, string valuelike)
+        {
+            if (istry)
+                return TryGetLike(keylike, valuelike);
+            else
+                return GetLike(keylike, valuelike);
         }
 
         /// <summary>
