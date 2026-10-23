@@ -7,7 +7,11 @@
 
 using System;
 using System.Data;
+#if NETFRAMEWORK
 using System.Data.SqlClient;
+#else
+using Microsoft.Data.SqlClient;
+#endif
 using System.Linq;
 
 namespace AB.DataCache.SQL

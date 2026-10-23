@@ -1,6 +1,7 @@
 ﻿using NUnit.Framework;
 using System;
 using System.Configuration;
+using System.IO;
 using System.Linq;
 
 namespace AB.DataCache.SQL.Test
@@ -12,7 +13,12 @@ namespace AB.DataCache.SQL.Test
 
         public ABDataCacheSQLTest()
         {
-            dataCacheSQL = new ABDataCacheSQL(ConfigurationManager.AppSettings["datacachesqlConnectionString"]);
+            var configFile = Path.Combine(AppContext.BaseDirectory, $"{typeof(ABDataCacheSQLTest).Assembly.GetName().Name}.dll.config");
+            var configMap = new ExeConfigurationFileMap { ExeConfigFilename = configFile };
+            var configuration = ConfigurationManager.OpenMappedExeConfiguration(configMap, ConfigurationUserLevel.None);
+            var connectionString = configuration.AppSettings.Settings["datacachesqlConnectionString"]?.Value;
+
+            dataCacheSQL = new ABDataCacheSQL(connectionString);
 
             Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
         }

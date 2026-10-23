@@ -12,7 +12,11 @@ using System.IO;
 
 namespace AB.DataCache.SQL.Service
 {
+#if NETFRAMEWORK
     class ServiceWorker
+#else
+    class ServiceWorker : AB.Service.ABServiceBase
+#endif
     {
         private readonly log4net.ILog log = null;
 
@@ -30,6 +34,10 @@ namespace AB.DataCache.SQL.Service
             log4net.Config.XmlConfigurator.Configure(new FileInfo("Config.log4net"));
             log = log4net.LogManager.GetLogger("MainLogger");
 
+#if !NETFRAMEWORK
+            ServiceManager = new AB.Service.ABServiceManager(60, () => Do());
+#endif
+
             cronTab = ConfigurationManager.AppSettings["CronTab"];
 
             datacachesqlConnectionString = ConfigurationManager.AppSettings["datacachesqlConnectionString"];
@@ -38,7 +46,7 @@ namespace AB.DataCache.SQL.Service
 
         public void Do()
         {
-            if (nextOccurrence < DateTime.Now || nextOccurrence == null)
+            if (nextOccurrence < DateTime.Now)
             {
                 CrontabSchedule c = CrontabSchedule.Parse(cronTab);
                 nextOccurrence = c.GetNextOccurrence(DateTime.Now, DateTime.Now.AddYears(1));

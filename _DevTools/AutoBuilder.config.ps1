@@ -6,7 +6,7 @@ $solutionName = "ABDataCacheSQL"
 $versionMajor = "1"
 $versionMinor = "1"
 $versionBuild = GetVersionBuild
-$versionRevision = "0"
+$versionRevision = "1"
 #build version number
 $Version = GetVersion $versionMajor $versionMinor $versionBuild $versionRevision
 
