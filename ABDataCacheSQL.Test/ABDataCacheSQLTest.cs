@@ -14,59 +14,59 @@ namespace AB.DataCache.SQL.Test
         {
             dataCacheSQL = new ABDataCacheSQL(ConfigurationManager.AppSettings["datacachesqlConnectionString"]);
 
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
         }
 
         [Test]
         public void Count()
         {
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.Not.EqualTo(-1));
-            Assert.IsTrue(dataCacheSQL.Upsert("test", "test"));
+            Assert.That(dataCacheSQL.Upsert("test", "test"), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.Not.EqualTo(0));
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
         }
 
         [Test]
         public void Truncate()
         {
-            Assert.IsTrue(dataCacheSQL.Truncate());
-            Assert.IsTrue(dataCacheSQL.Upsert("test", "test"));
-            Assert.IsTrue(dataCacheSQL.Upsert("test2", "test"));
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
+            Assert.That(dataCacheSQL.Upsert("test", "test"), Is.EqualTo(true));
+            Assert.That(dataCacheSQL.Upsert("test2", "test"), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.Not.EqualTo(0));
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
         }
 
         [Test]
         public void Upsert()
         {
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
-            Assert.IsTrue(dataCacheSQL.Upsert("test", "test"));
-            Assert.IsTrue(dataCacheSQL.Upsert("test", "test2"));
+            Assert.That(dataCacheSQL.Upsert("test", "test"), Is.EqualTo(true));
+            Assert.That(dataCacheSQL.Upsert("test", "test2"), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(1));
-            Assert.IsTrue(dataCacheSQL.Upsert("test2", "test"));
+            Assert.That(dataCacheSQL.Upsert("test2", "test"), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(2));
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
         }
 
         [Test]
         public void Get()
         {
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
-            Assert.IsTrue(dataCacheSQL.Upsert("test", "test"));
+            Assert.That(dataCacheSQL.Upsert("test", "test"), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Get("test"), Is.EqualTo("test"));
             Assert.That(dataCacheSQL.Get("test", "%est2"), Is.EqualTo(null));
             Assert.That(dataCacheSQL.Get("test", "%es%"), Is.EqualTo("test"));
-            Assert.IsTrue(dataCacheSQL.Upsert("test", "test2"));
+            Assert.That(dataCacheSQL.Upsert("test", "test2"), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Get("test"), Is.EqualTo("test2"));
             Assert.That(dataCacheSQL.Get("test", "%es%"), Is.EqualTo("test2"));
             Assert.That(dataCacheSQL.Get("test", "%est2"), Is.EqualTo("test2"));
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
         }
 
@@ -74,87 +74,87 @@ namespace AB.DataCache.SQL.Test
         public void GetLike()
         {
             bool isfound = false;
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
-            Assert.IsTrue(dataCacheSQL.Upsert("test_101", "test1"));
-            Assert.IsTrue(dataCacheSQL.Upsert("test_202", "test2"));
-            Assert.IsTrue(dataCacheSQL.Upsert("test_312", "test2"));
+            Assert.That(dataCacheSQL.Upsert("test_101", "test1"), Is.EqualTo(true));
+            Assert.That(dataCacheSQL.Upsert("test_202", "test2"), Is.EqualTo(true));
+            Assert.That(dataCacheSQL.Upsert("test_312", "test2"), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Get("test", ref isfound), Is.EqualTo(null));
-            Assert.IsFalse(isfound);
+            Assert.That(isfound, Is.EqualTo(false));
             Assert.That(dataCacheSQL.Get("test_101", ref isfound), Is.EqualTo("test1"));
-            Assert.IsTrue(isfound);
+            Assert.That(isfound, Is.EqualTo(true));
             Assert.That(dataCacheSQL.GetLike("test_%").Length, Is.EqualTo(3));
             Assert.That(dataCacheSQL.GetLike("test_%0%").Length, Is.EqualTo(2));
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
         }
 
         [Test]
         public void GetLikeOrder()
         {
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
-            Assert.IsTrue(dataCacheSQL.Upsert("test_101", "test1", DateTime.Now.AddDays(-1)));
-            Assert.IsTrue(dataCacheSQL.Upsert("test_202", "test2", DateTime.Now));
-            Assert.IsTrue(dataCacheSQL.Upsert("test_312", "test3", DateTime.Now.AddDays(1)));
+            Assert.That(dataCacheSQL.Upsert("test_101", "test1", DateTime.Now.AddDays(-1)), Is.EqualTo(true));
+            Assert.That(dataCacheSQL.Upsert("test_202", "test2", DateTime.Now), Is.EqualTo(true));
+            Assert.That(dataCacheSQL.Upsert("test_312", "test3", DateTime.Now.AddDays(1)), Is.EqualTo(true));
             Assert.That(dataCacheSQL.GetLike("test_%", true)[0].Value, Is.EqualTo("test1"));
             Assert.That(dataCacheSQL.GetLike("test_%", false)[0].Value, Is.EqualTo("test3"));
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
         }
 
         [Test]
         public void Remove()
         {
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
-            Assert.IsTrue(dataCacheSQL.Upsert("test1", "test1"));
-            Assert.IsTrue(dataCacheSQL.Upsert("test2", "test2"));
+            Assert.That(dataCacheSQL.Upsert("test1", "test1"), Is.EqualTo(true));
+            Assert.That(dataCacheSQL.Upsert("test2", "test2"), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(2));
-            Assert.IsTrue(dataCacheSQL.Remove("test3"));
+            Assert.That(dataCacheSQL.Remove("test3"), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(2));
-            Assert.IsTrue(dataCacheSQL.Upsert("test3", "test3"));
-            Assert.IsTrue(dataCacheSQL.Upsert("tesa4", "tesa4"));
+            Assert.That(dataCacheSQL.Upsert("test3", "test3"), Is.EqualTo(true));
+            Assert.That(dataCacheSQL.Upsert("tesa4", "tesa4"), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(4));
-            Assert.IsTrue(dataCacheSQL.RemoveLike("test%"));
+            Assert.That(dataCacheSQL.RemoveLike("test%"), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(1));
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
 
             ABDataCacheSQL.Item[] items = null;
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
-            Assert.IsTrue(dataCacheSQL.Upsert("test1", "test1"));
-            Assert.IsTrue(dataCacheSQL.Upsert("test2", "test2"));
+            Assert.That(dataCacheSQL.Upsert("test1", "test1"), Is.EqualTo(true));
+            Assert.That(dataCacheSQL.Upsert("test2", "test2"), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(2));
             items = dataCacheSQL.GetLike("test2");
-            Assert.IsTrue(dataCacheSQL.Remove(items[0].Id));
+            Assert.That(dataCacheSQL.Remove(items[0].Id), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(1));
-            Assert.IsTrue(dataCacheSQL.Upsert("test2", "test2"));
+            Assert.That(dataCacheSQL.Upsert("test2", "test2"), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(2));
-            Assert.IsTrue(dataCacheSQL.Upsert("test3", "test3"));
-            Assert.IsTrue(dataCacheSQL.Upsert("tesa4", "tesa4"));
+            Assert.That(dataCacheSQL.Upsert("test3", "test3"), Is.EqualTo(true));
+            Assert.That(dataCacheSQL.Upsert("tesa4", "tesa4"), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(4));
             items = dataCacheSQL.GetLike("test%");
-            Assert.IsTrue(dataCacheSQL.Remove(items.Select(r => r.Id).Distinct().ToArray()));
+            Assert.That(dataCacheSQL.Remove(items.Select(r => r.Id).Distinct().ToArray()), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(1));
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
         }
 
         [Test]
         public void Purge()
         {
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
-            Assert.IsTrue(dataCacheSQL.Upsert("test_101", "test1", (Nullable<DateTime>)DateTime.Now.AddDays(-1)));
-            Assert.IsTrue(dataCacheSQL.Upsert("test_202", "test2"));
-            Assert.IsTrue(dataCacheSQL.Upsert("test_312", "test2", (Nullable<DateTime>)DateTime.Now.AddDays(1)));
-            Assert.IsTrue(dataCacheSQL.Upsert("test_103", "test1", (Nullable<DateTime>)DateTime.Now.AddDays(-1)));
+            Assert.That(dataCacheSQL.Upsert("test_101", "test1", (Nullable<DateTime>)DateTime.Now.AddDays(-1)), Is.EqualTo(true));
+            Assert.That(dataCacheSQL.Upsert("test_202", "test2"), Is.EqualTo(true));
+            Assert.That(dataCacheSQL.Upsert("test_312", "test2", (Nullable<DateTime>)DateTime.Now.AddDays(1)), Is.EqualTo(true));
+            Assert.That(dataCacheSQL.Upsert("test_103", "test1", (Nullable<DateTime>)DateTime.Now.AddDays(-1)), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(4));
-            Assert.That(dataCacheSQL.Purge());
+            Assert.That(dataCacheSQL.Purge(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(2));
-            Assert.IsTrue(dataCacheSQL.Truncate());
+            Assert.That(dataCacheSQL.Truncate(), Is.EqualTo(true));
             Assert.That(dataCacheSQL.Count(), Is.EqualTo(0));
         }
     }
