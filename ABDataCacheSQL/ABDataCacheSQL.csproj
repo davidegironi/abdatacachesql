@@ -4,10 +4,10 @@
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
     <RootNamespace>AB.DataCache.SQL</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <Version>1.1.32223.1</Version>
-    <AssemblyVersion>1.1.32223.1</AssemblyVersion>
-    <FileVersion>1.1.32223.1</FileVersion>
-    <PackageVersion>1.1.32223.1</PackageVersion>
+    <Version>1.1.32305.1</Version>
+    <AssemblyVersion>1.1.32305.1</AssemblyVersion>
+    <FileVersion>1.1.32305.1</FileVersion>
+    <PackageVersion>1.1.32305.1</PackageVersion>
     <AssemblyTitle>ABDataCacheSQL</AssemblyTitle>
     <Title>Data Cache over SQL</Title>
     <Product>Data Cache over SQL</Product>
@@ -48,9 +48,9 @@
     <Reference Include="System.Net.Http" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'netcoreapp3.1'">
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.0.2" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.3" />
   </ItemGroup>
 </Project>
