@@ -1,7 +1,7 @@
 About
 ===
 
-**ABDataCacheSQL** is a library to implement a data cache helper over SQL.
+**ABDataCacheSQL** provides a SQL-backed cache for application data.
 
 ## Development
 

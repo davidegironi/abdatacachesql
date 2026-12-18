@@ -5,9 +5,9 @@
     <RootNamespace>AB.DataCache.SQL.Service</RootNamespace>
     <OutputType>WinExe</OutputType>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <Version>1.1.32305.1</Version>
-    <AssemblyVersion>1.1.32305.1</AssemblyVersion>
-    <FileVersion>1.1.32305.1</FileVersion>
+    <Version>1.1.32417.1</Version>
+    <AssemblyVersion>1.1.32417.1</AssemblyVersion>
+    <FileVersion>1.1.32417.1</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <None Include="..\License\LICENSE">
@@ -44,27 +44,23 @@
     <TransformXml Source="App.config" Destination="$(IntermediateOutputPath)$(TargetFileName).config" Transform="App.$(Configuration).config" />
   </Target>
   <ItemGroup>
-    <PackageReference Include="AvioBrain.Service" Version="1.2.32305.1" />
+    <PackageReference Include="AvioBrain.Service" Version="1.2.32417.1" />
   </ItemGroup>
-  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
-    <PackageReference Include="log4net" Version="3.5.0" />
+  <ItemGroup>
     <PackageReference Include="NCrontab" Version="3.4.0" />
+    <PackageReference Include="log4net" Version="3.6.0" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'netcoreapp3.1'">
-    <PackageReference Include="log4net" Version="3.5.0" />
-    <PackageReference Include="NCrontab" Version="3.4.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="6.0.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="6.0.0" />
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="6.0.0" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="6.0.0" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="6.0.1" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
-    <PackageReference Include="log4net" Version="3.5.0" />
-    <PackageReference Include="NCrontab" Version="3.4.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="8.0.0" />
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.0" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.0" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.1" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <Reference Include="System.Configuration" />
