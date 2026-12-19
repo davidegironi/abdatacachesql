@@ -3,9 +3,9 @@
     <TargetFrameworks>net472;netcoreapp3.1;net8.0</TargetFrameworks>
     <RootNamespace>AB.DataCache.SQL.Test</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <Version>1.1.32417.1</Version>
-    <AssemblyVersion>1.1.32417.1</AssemblyVersion>
-    <FileVersion>1.1.32417.1</FileVersion>
+    <Version>1.1.32418.1</Version>
+    <AssemblyVersion>1.1.32418.1</AssemblyVersion>
+    <FileVersion>1.1.32418.1</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <None Update="App.Debug.config">

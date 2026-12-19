@@ -5,9 +5,9 @@
     <RootNamespace>AB.DataCache.SQL.Service</RootNamespace>
     <OutputType>WinExe</OutputType>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <Version>1.1.32417.1</Version>
-    <AssemblyVersion>1.1.32417.1</AssemblyVersion>
-    <FileVersion>1.1.32417.1</FileVersion>
+    <Version>1.1.32418.1</Version>
+    <AssemblyVersion>1.1.32418.1</AssemblyVersion>
+    <FileVersion>1.1.32418.1</FileVersion>
   </PropertyGroup>
   <ItemGroup>
     <None Include="..\License\LICENSE">
@@ -44,7 +44,7 @@
     <TransformXml Source="App.config" Destination="$(IntermediateOutputPath)$(TargetFileName).config" Transform="App.$(Configuration).config" />
   </Target>
   <ItemGroup>
-    <PackageReference Include="AvioBrain.Service" Version="1.2.32417.1" />
+    <PackageReference Include="AvioBrain.Service" Version="1.2.32418.1" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NCrontab" Version="3.4.0" />
