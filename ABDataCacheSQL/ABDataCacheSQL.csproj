@@ -4,10 +4,10 @@
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
     <RootNamespace>AB.DataCache.SQL</RootNamespace>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <Version>1.1.32418.1</Version>
-    <AssemblyVersion>1.1.32418.1</AssemblyVersion>
-    <FileVersion>1.1.32418.1</FileVersion>
-    <PackageVersion>1.1.32418.1</PackageVersion>
+    <Version>1.1.32420.1</Version>
+    <AssemblyVersion>1.1.32420.1</AssemblyVersion>
+    <FileVersion>1.1.32420.1</FileVersion>
+    <PackageVersion>1.1.32420.1</PackageVersion>
     <AssemblyTitle>ABDataCacheSQL</AssemblyTitle>
     <Title>Data Cache over SQL</Title>
     <Product>Data Cache over SQL</Product>

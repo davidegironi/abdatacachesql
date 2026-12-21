@@ -9,7 +9,7 @@ Projects scanned: 3. Package/version entries: 175.
 
 | Package | Version | Dependency type | Target framework(s) | Project(s) | NuGet license metadata | Review status |
 | --- | --- | --- | --- | --- | --- | --- |
-| AvioBrain.Service | 1.2.32418.1 | Direct | net472, net8.0, netcoreapp3.1 | ABDataCacheSQLSer.csproj | Package license file: LICENSE | License file found in NuGet cache; not copied |
+| AvioBrain.Service | 1.2.32420.1 | Direct | net472, net8.0, netcoreapp3.1 | ABDataCacheSQLSer.csproj | Package license file: LICENSE | License file found in NuGet cache; not copied |
 | Azure.Core | 1.38.0 | Transitive | net8.0 | ABDataCacheSQL.csproj, ABDataCacheSQL.Test.csproj, ABDataCacheSQLSer.csproj | MIT | NuGet expression; verify package terms |
 | Azure.Core | 1.6.0 | Transitive | netcoreapp3.1 | ABDataCacheSQL.csproj, ABDataCacheSQL.Test.csproj, ABDataCacheSQLSer.csproj | MIT | NuGet expression; verify package terms |
 | Azure.Identity | 1.11.4 | Transitive | net8.0 | ABDataCacheSQL.csproj, ABDataCacheSQL.Test.csproj, ABDataCacheSQLSer.csproj | MIT | NuGet expression; verify package terms |
@@ -150,7 +150,7 @@ Projects scanned: 3. Package/version entries: 175.
 | System.Memory | 4.6.3 | Transitive | net472 | ABDataCacheSQL.Test.csproj | MIT | NuGet expression; verify package terms |
 | System.Numerics.Vectors | 4.5.0 | Transitive | net8.0, netcoreapp3.1 | ABDataCacheSQL.csproj, ABDataCacheSQL.Test.csproj, ABDataCacheSQLSer.csproj | https://github.com/dotnet/corefx/blob/master/LICENSE.TXT | URL only; manual review required |
 | System.Numerics.Vectors | 4.6.1 | Transitive | net472 | ABDataCacheSQL.Test.csproj | MIT | NuGet expression; verify package terms |
-| System.Reflection.Metadata | 1.6.0 | Transitive | netcoreapp3.1 | ABDataCacheSQL.Test.csproj | Not found in local NuGet metadata | Manual review required |
+| System.Reflection.Metadata | 1.6.0 | Transitive | netcoreapp3.1 | ABDataCacheSQL.Test.csproj | https://github.com/dotnet/corefx/blob/master/LICENSE.TXT | URL only; manual review required |
 | System.Reflection.Metadata | 8.0.0 | Transitive | net472 | ABDataCacheSQL.Test.csproj | MIT | NuGet expression; verify package terms |
 | System.Runtime.Caching | 4.7.0 | Transitive | netcoreapp3.1 | ABDataCacheSQL.csproj, ABDataCacheSQL.Test.csproj, ABDataCacheSQLSer.csproj | MIT | NuGet expression; verify package terms |
 | System.Runtime.Caching | 8.0.0 | Transitive | net8.0 | ABDataCacheSQL.csproj, ABDataCacheSQL.Test.csproj, ABDataCacheSQLSer.csproj | MIT | NuGet expression; verify package terms |
@@ -159,7 +159,7 @@ Projects scanned: 3. Package/version entries: 175.
 | System.Runtime | 4.3.0 | Transitive | net8.0 | ABDataCacheSQL.csproj, ABDataCacheSQL.Test.csproj, ABDataCacheSQLSer.csproj | http://go.microsoft.com/fwlink/?LinkId=329770 | URL only; manual review required |
 | System.Security.AccessControl | 4.7.0 | Transitive | netcoreapp3.1 | ABDataCacheSQL.csproj | MIT | NuGet expression; verify package terms |
 | System.Security.AccessControl | 6.0.0 | Transitive | netcoreapp3.1 | ABDataCacheSQL.Test.csproj, ABDataCacheSQLSer.csproj | MIT | NuGet expression; verify package terms |
-| System.Security.Cryptography.Cng | 4.5.0 | Transitive | net8.0, netcoreapp3.1 | ABDataCacheSQL.csproj, ABDataCacheSQL.Test.csproj, ABDataCacheSQLSer.csproj | Not found in local NuGet metadata | Manual review required |
+| System.Security.Cryptography.Cng | 4.5.0 | Transitive | net8.0, netcoreapp3.1 | ABDataCacheSQL.csproj, ABDataCacheSQL.Test.csproj, ABDataCacheSQLSer.csproj | https://github.com/dotnet/corefx/blob/master/LICENSE.TXT | URL only; manual review required |
 | System.Security.Cryptography.ProtectedData | 4.7.0 | Transitive | netcoreapp3.1 | ABDataCacheSQL.csproj | MIT | NuGet expression; verify package terms |
 | System.Security.Cryptography.ProtectedData | 6.0.0 | Transitive | netcoreapp3.1 | ABDataCacheSQL.Test.csproj, ABDataCacheSQLSer.csproj | MIT | NuGet expression; verify package terms |
 | System.Security.Cryptography.ProtectedData | 8.0.0 | Transitive | net8.0 | ABDataCacheSQL.csproj, ABDataCacheSQL.Test.csproj, ABDataCacheSQLSer.csproj | MIT | NuGet expression; verify package terms |
